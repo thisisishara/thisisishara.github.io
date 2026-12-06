@@ -1,6 +1,7 @@
 ---
 import Base from './Base.astro';
 import '../styles/blog.css';
+import ThemeToggle from '../components/ThemeToggle.astro';
 
 type Props = Parameters<typeof Base>[0] & {
     /** Wider container, for the article page's reading column plus its table of contents. */
@@ -25,6 +26,7 @@ const { wide, ...props } = Astro.props as Props;
                 <a class="transition-colors hover:text-foreground" href="/blog/">Blog</a>
                 <a class="transition-colors hover:text-foreground" href="/rss.xml">RSS</a>
             </span>
+            <ThemeToggle />
         </div>
     </footer>
 </Base>

@@ -54,7 +54,8 @@ export default defineConfig({
             excludeLangs: ['mermaid', 'math'],
         },
         shikiConfig: {
-            theme: 'github-dark-dimmed',
+            themes: { light: 'github-light', dark: 'github-dark-dimmed' },
+            defaultColor: false,
             wrap: false,
         },
     },

@@ -336,3 +336,20 @@
         font-size: 1.0625rem;
     }
 }
+
+/* Code blocks: Shiki emits both palettes as CSS variables. */
+.prose pre.astro-code,
+.prose pre.astro-code span {
+    color: var(--shiki-dark);
+    background-color: var(--shiki-dark-bg);
+}
+
+:root[data-theme='light'] .prose pre.astro-code,
+:root[data-theme='light'] .prose pre.astro-code span {
+    color: var(--shiki-light);
+    background-color: var(--shiki-light-bg);
+}
+
+.prose pre.astro-code span {
+    background-color: transparent !important;
+}
