@@ -1,0 +1,62 @@
+---
+// Three-way theme switch (system / light / dark), Vercel style. The choice is saved in
+// localStorage; with nothing saved the site follows the OS. The initial theme is applied by
+// an inline script in Base.astro's <head> so there is no flash.
+---
+
+<div class="theme-toggle" role="radiogroup" aria-label="Theme">
+    <button type="button" role="radio" data-theme-choice="system" aria-checked="false" aria-label="System theme" title="System">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="1.75" y="2.5" width="12.5" height="8.5" rx="1.5"></rect>
+            <path d="M5.5 13.75h5M8 11v2.75"></path>
+        </svg>
+    </button>
+    <button type="button" role="radio" data-theme-choice="light" aria-checked="false" aria-label="Light theme" title="Light">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="8" r="2.75"></circle>
+            <path d="M8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"></path>
+        </svg>
+    </button>
+    <button type="button" role="radio" data-theme-choice="dark" aria-checked="false" aria-label="Dark theme" title="Dark">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13.5 9.6A5.75 5.75 0 0 1 6.4 2.5a5.75 5.75 0 1 0 7.1 7.1z"></path>
+        </svg>
+    </button>
+</div>
+
+<script is:inline>
+    (function () {
+        var group = document.currentScript.previousElementSibling;
+        var buttons = group.querySelectorAll('[data-theme-choice]');
+
+        function saved() {
+            try {
+                var v = localStorage.getItem('theme');
+                return v === 'light' || v === 'dark' ? v : 'system';
+            } catch (e) {
+                return 'system';
+            }
+        }
+
+        function sync() {
+            var choice = saved();
+            buttons.forEach(function (b) {
+                b.setAttribute('aria-checked', String(b.dataset.themeChoice === choice));
+            });
+        }
+
+        buttons.forEach(function (b) {
+            b.addEventListener('click', function () {
+                var choice = b.dataset.themeChoice;
+                try {
+                    if (choice === 'system') localStorage.removeItem('theme');
+                    else localStorage.setItem('theme', choice);
+                } catch (e) {}
+                window.__applyTheme();
+                sync();
+            });
+        });
+
+        sync();
+    })();
+</script>

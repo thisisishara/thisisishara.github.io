@@ -56,10 +56,10 @@
 .search {
     margin-top: 28px;
     --pf-font: 'Inter', system-ui, sans-serif;
-    --pf-background: #0d0d0d;
+    --pf-background: var(--search-bg);
     --pf-border: var(--border-hover);
-    --pf-border-focus: rgba(255, 255, 255, 0.32);
-    --pf-hover: rgba(255, 255, 255, 0.04);
+    --pf-border-focus: var(--search-border-focus);
+    --pf-hover: var(--hover);
     --pf-text: var(--text);
     --pf-text-secondary: var(--muted);
     --pf-text-muted: var(--muted2);
@@ -159,7 +159,7 @@
 }
 
 .post-item:hover {
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--faint);
 }
 
 .post-date {
@@ -323,7 +323,7 @@
     margin-top: 32px;
     font-size: 1.02rem;
     line-height: 1.8;
-    color: #d2d2d2;
+    color: var(--prose);
     overflow-wrap: break-word;
 }
 
@@ -397,7 +397,7 @@
     padding: 2px 6px;
     border: 1px solid var(--border);
     border-radius: 5px;
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--hover);
     color: var(--text);
 }
 
@@ -444,7 +444,7 @@
 
 .prose th {
     color: var(--text);
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--faint);
 }
 
 .prose details {
@@ -565,7 +565,7 @@
     padding: 16px;
     border: 1px solid var(--border);
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.015);
+    background: var(--faint);
     overflow-x: auto;
     text-align: center;
 }
@@ -580,4 +580,26 @@
     text-align: center;
     font-size: 0.8rem;
     color: var(--muted);
+}
+
+/* Code blocks: Shiki emits both palettes as CSS variables */
+.prose pre.astro-code,
+.prose pre.astro-code span {
+    color: var(--shiki-dark);
+    background-color: var(--shiki-dark-bg);
+}
+
+:root[data-theme='light'] .prose pre.astro-code,
+:root[data-theme='light'] .prose pre.astro-code span {
+    color: var(--shiki-light);
+    background-color: var(--shiki-light-bg);
+}
+
+.prose pre.astro-code span {
+    background-color: transparent !important;
+}
+
+/* The footer row also holds the theme switch */
+.blog-footer .blog-container {
+    align-items: center;
 }

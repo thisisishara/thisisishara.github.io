@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Stars from '../components/Stars.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import { getPosts, formatDate } from '../lib/blog';
 
 const latest = (await getPosts()).slice(0, 3);
@@ -171,7 +172,7 @@ const latest = (await getPosts()).slice(0, 3);
 
             <div class="footer">
                 <span class="footer-copy">© <span data-year></span> Ishara Dissanayake</span>
-                <span class="footer-dot"></span>
+                <ThemeToggle />
             </div>
 
         </div>
