@@ -1,4 +1,5 @@
 ---
+import Badge from './ui/Badge.astro';
 import { groupByTag, type Post } from '../lib/blog';
 
 interface Props {
@@ -12,14 +13,14 @@ const tags = groupByTag(posts);
 ---
 
 {tags.length > 0 && (
-    <nav class="tag-filter" aria-label="Filter by tag">
-        <a class="chip" href="/blog/" aria-current={active ? undefined : 'page'}>
-            All <span class="count">{posts.length}</span>
-        </a>
+    <nav class="flex flex-wrap gap-2" aria-label="Filter by tag">
+        <Badge href="/blog/" class="h-7 px-2.5 text-sm" variant={active ? 'outline' : 'secondary'} aria-current={active ? undefined : 'page'}>
+            All <span class="text-xs tabular-nums opacity-60">{posts.length}</span>
+        </Badge>
         {tags.map(({ tag, slug, posts: tagged }) => (
-            <a class="chip" href={`/blog/tags/${slug}/`} aria-current={active === slug ? 'page' : undefined}>
-                {tag} <span class="count">{tagged.length}</span>
-            </a>
+            <Badge href={`/blog/tags/${slug}/`} class="h-7 px-2.5 text-sm" variant={active === slug ? 'secondary' : 'outline'} aria-current={active === slug ? 'page' : undefined}>
+                {tag} <span class="text-xs tabular-nums opacity-60">{tagged.length}</span>
+            </Badge>
         ))}
     </nav>
 )}

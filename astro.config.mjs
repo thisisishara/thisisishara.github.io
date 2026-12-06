@@ -5,6 +5,7 @@ import pagefind from 'astro-pagefind';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { unified } from '@astrojs/markdown-remark';
+import tailwindcss from '@tailwindcss/vite';
 
 /**
  * Turns ```mermaid code blocks into <pre class="mermaid">, which src/scripts/mermaid.js draws
@@ -39,6 +40,9 @@ export default defineConfig({
         format: 'directory',
     },
     integrations: [sitemap(), pagefind()],
+    vite: {
+        plugins: [tailwindcss()],
+    },
     markdown: {
         // The remark/rehype pipeline, for math (KaTeX) and Mermaid support.
         processor: unified({

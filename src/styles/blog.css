@@ -1,81 +1,32 @@
-/* Blog pages: a plain reading layout (no card, no animated background). */
+/*
+ * Blog styles that can't live in Tailwind classes: the Pagefind search widget, and the article
+ * body, which is HTML rendered from Notion. Colours come from the shadcn tokens in global.css.
+ */
 
-.blog-main {
-    flex: 1;
-    padding: 48px 20px 72px;
-}
-
-.blog-container {
-    max-width: 720px;
-    margin: 0 auto;
-}
-
-.blog-footer {
-    border-top: 1px solid var(--border);
-    padding: 22px 20px 28px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11.5px;
-    color: var(--muted2);
-}
-
-.blog-footer .blog-container {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 10px;
-}
-
-.blog-footer-links {
-    display: flex;
-    gap: 16px;
-}
-
-.blog-footer a {
-    color: var(--muted);
-    text-decoration: none;
-}
-
-.blog-footer a:hover {
-    color: var(--text);
-}
-
-/* Page headers */
-.page-head h1 {
-    font-size: 2rem;
-    letter-spacing: -0.8px;
-}
-
-.lede {
-    margin-top: 8px;
-    color: var(--muted);
-    font-size: 0.95rem;
-    line-height: 1.6;
-}
-
-/* Search */
+/* Search (Pagefind's component UI), styled like a shadcn Input. */
 .search {
-    margin-top: 28px;
-    --pf-font: 'Inter', system-ui, sans-serif;
-    --pf-background: #0d0d0d;
-    --pf-border: var(--border-hover);
-    --pf-border-focus: rgba(255, 255, 255, 0.32);
-    --pf-hover: rgba(255, 255, 255, 0.04);
-    --pf-text: var(--text);
-    --pf-text-secondary: var(--muted);
-    --pf-text-muted: var(--muted2);
-    --pf-mark: var(--accent);
-    --pf-outline-focus: var(--accent);
-    --pf-border-radius: 10px;
-    --pf-input-height: 44px;
-    --pf-input-font-size: 15px;
-    --pf-summary-font-size: 12.5px;
+    margin-top: 2rem;
+    --pf-font: var(--font-sans);
+    --pf-background: transparent;
+    --pf-border: var(--input);
+    --pf-border-focus: var(--ring);
+    --pf-hover: var(--accent);
+    --pf-text: var(--foreground);
+    --pf-text-secondary: var(--muted-foreground);
+    --pf-text-muted: var(--muted-foreground);
+    --pf-mark: var(--brand);
+    --pf-outline-focus: color-mix(in oklab, var(--ring) 50%, transparent);
+    --pf-border-radius: var(--radius-md);
+    --pf-input-height: 40px;
+    --pf-input-font-size: 14px;
+    --pf-summary-font-size: 13px;
     --pf-result-title-font-size: 15px;
-    --pf-result-excerpt-font-size: 13.5px;
+    --pf-result-excerpt-font-size: 14px;
 }
 
 .search-results {
     display: none;
-    margin-top: 18px;
+    margin-top: 1.25rem;
 }
 
 .search.is-searching .search-results {
@@ -84,425 +35,216 @@
 
 .search pagefind-summary {
     display: block;
-    margin-bottom: 8px;
+    margin-bottom: 0.5rem;
 }
 
 .search mark {
     background: none;
-    color: var(--accent);
+    color: var(--brand);
     font-weight: 600;
 }
 
-/* Tag filter */
-.browse {
-    margin-top: 22px;
+/* Headings get room under the sticky nav (and the mobile "On this page" bar) when jumped to. */
+.prose :is(h1, h2, h3, h4) {
+    scroll-margin-top: 7rem;
 }
 
-.tag-filter {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 8px;
-}
-
-.chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    color: var(--muted);
-    text-decoration: none;
-    font-size: 12.5px;
-    font-weight: 500;
-    transition: 0.2s;
-}
-
-.chip:hover {
-    border-color: var(--border-hover);
-    color: var(--text);
-}
-
-.chip[aria-current='page'] {
-    border-color: rgba(76, 175, 80, 0.5);
-    background: rgba(76, 175, 80, 0.1);
-    color: var(--text);
-}
-
-.chip .count {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10.5px;
-    color: var(--muted2);
-}
-
-/* Article list */
-.post-list {
-    list-style: none;
-    margin-top: 12px;
-}
-
-.post-list li + li {
-    border-top: 1px solid var(--border);
-}
-
-.post-item {
-    display: grid;
-    grid-template-columns: 110px 1fr;
-    gap: 20px;
-    padding: 22px 12px;
-    margin: 0 -12px;
-    border-radius: 12px;
-    text-decoration: none;
-    color: inherit;
-    transition: background 0.2s;
-}
-
-.post-item:hover {
-    background: rgba(255, 255, 255, 0.03);
-}
-
-.post-date {
-    padding-top: 3px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11.5px;
-    color: var(--muted2);
-}
-
-.post-text {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-}
-
-.post-title {
-    font-size: 1.1rem;
-    font-weight: 600;
-    line-height: 1.35;
-    letter-spacing: -0.3px;
-    color: var(--text);
-    transition: color 0.2s;
-}
-
-.post-item:hover .post-title {
-    color: var(--accent);
-}
-
-.post-summary {
-    font-size: 0.9rem;
-    line-height: 1.55;
-    color: var(--muted);
-}
-
-.post-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: var(--muted2);
-}
-
-.post-tag {
-    padding: 1px 7px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-}
-
-.empty {
-    margin-top: 24px;
-    color: var(--muted);
-    font-size: 0.9rem;
-}
-
-/* Article page */
-.back-link {
-    display: inline-block;
-    margin-bottom: 28px;
-    font-size: 13px;
-    color: var(--muted);
-    text-decoration: none;
-    transition: color 0.2s;
-}
-
-.back-link:hover {
-    color: var(--text);
-}
-
-.article-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 14px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
-}
-
-.article-tags a {
-    color: var(--accent);
-    text-decoration: none;
-}
-
-.article-tags a:hover {
-    text-decoration: underline;
-}
-
-.article-head h1 {
-    font-size: 2.3rem;
-    line-height: 1.2;
-    letter-spacing: -1px;
-}
-
-.article-summary {
-    margin-top: 14px;
-    font-size: 1.1rem;
-    line-height: 1.55;
-    color: var(--muted);
-}
-
-.article-head .post-meta {
-    margin-top: 16px;
-}
-
-.cover {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-height: 380px;
-    object-fit: cover;
-    margin-top: 32px;
-    border-radius: 14px;
-    border: 1px solid var(--border);
-}
-
-.post-nav {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    margin-top: 56px;
-    padding-top: 28px;
-    border-top: 1px solid var(--border);
-}
-
-.post-nav-link {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 14px 16px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    text-decoration: none;
-    transition: border-color 0.2s;
-}
-
-.post-nav-link.next {
-    text-align: right;
-}
-
-.post-nav-link:hover {
-    border-color: var(--border-hover);
-}
-
-.post-nav-label {
-    font-size: 12px;
-    color: var(--muted2);
-}
-
-.post-nav-title {
-    font-size: 0.92rem;
-    font-weight: 600;
-    color: var(--text);
+@media (min-width: 64rem) {
+    .prose :is(h1, h2, h3, h4) {
+        scroll-margin-top: 5rem;
+    }
 }
 
 /* Article body */
 .prose {
-    margin-top: 32px;
-    font-size: 1.02rem;
-    line-height: 1.8;
-    color: #d2d2d2;
+    font-size: 1rem;
+    line-height: 1.75;
+    color: color-mix(in oklab, var(--foreground) 86%, transparent);
     overflow-wrap: break-word;
 }
 
 .prose > * + * {
-    margin-top: 1.1em;
-}
-
-.prose h1,
-.prose h2,
-.prose h3,
-.prose h4 {
-    color: var(--text);
-    line-height: 1.3;
-    letter-spacing: -0.3px;
-    margin-top: 1.9em;
-}
-
-.prose h1,
-.prose h2 {
-    font-size: 1.3rem;
-}
-
-.prose h3 {
-    font-size: 1.08rem;
-}
-
-.prose h4 {
-    font-size: 0.95rem;
+    margin-top: 1.25em;
 }
 
 .prose > :first-child {
     margin-top: 0;
 }
 
+.prose :is(h1, h2, h3, h4) {
+    color: var(--foreground);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+}
+
+.prose :is(h1, h2) {
+    margin-top: 2.25em;
+    padding-bottom: 0.4em;
+    border-bottom: 1px solid var(--border);
+    font-size: 1.5rem;
+}
+
+.prose h3 {
+    margin-top: 1.9em;
+    font-size: 1.2rem;
+}
+
+.prose h4 {
+    margin-top: 1.6em;
+    font-size: 1rem;
+}
+
+.prose :is(h1, h2, h3, h4) + * {
+    margin-top: 0.75em;
+}
+
 .prose a {
-    color: var(--accent);
-    text-underline-offset: 3px;
+    color: var(--foreground);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--brand) 70%, transparent);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.15s;
+}
+
+.prose a:hover {
+    text-decoration-color: var(--brand);
 }
 
 .prose strong {
-    color: var(--text);
+    color: var(--foreground);
+    font-weight: 600;
 }
 
-.prose ul,
+.prose :is(ul, ol) {
+    padding-left: 1.5em;
+}
+
+.prose ul {
+    list-style: disc;
+}
+
 .prose ol {
-    padding-left: 1.4em;
+    list-style: decimal;
 }
 
 .prose li + li,
-.prose li > ul,
-.prose li > ol {
-    margin-top: 0.35em;
+.prose li > :is(ul, ol, p) {
+    margin-top: 0.4em;
 }
 
 .prose li::marker {
-    color: var(--muted2);
+    color: var(--muted-foreground);
 }
 
 .prose blockquote {
-    border-left: 2px solid var(--accent);
-    padding: 2px 0 2px 16px;
-    color: var(--muted);
+    padding-left: 1em;
+    border-left: 2px solid var(--border);
+    color: var(--muted-foreground);
+    font-style: italic;
 }
 
 .prose code {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.85em;
+    font-family: var(--font-mono);
+    font-size: 0.875em;
 }
 
 .prose :not(pre) > code {
-    padding: 2px 6px;
-    border: 1px solid var(--border);
-    border-radius: 5px;
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text);
+    padding: 0.15em 0.35em;
+    border-radius: var(--radius-sm);
+    background: var(--muted);
+    color: var(--foreground);
+    font-size: 0.85em;
 }
 
 .prose pre {
-    padding: 14px 16px;
+    padding: 1rem 1.1rem;
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     overflow-x: auto;
-    font-size: 0.88rem;
-    line-height: 1.6;
+    font-size: 0.85rem;
+    line-height: 1.65;
 }
 
 .prose img {
     display: block;
     max-width: 100%;
     height: auto;
-    margin-left: auto;
-    margin-right: auto;
-    border-radius: 10px;
+    margin-inline: auto;
     border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
 }
 
 .prose hr {
-    border: none;
     height: 1px;
+    margin-block: 2.5em;
+    border: none;
     background: var(--border);
-    margin: 2em 0;
 }
 
+/* Tables scroll sideways on their own rather than widening the page. */
 .prose table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.88rem;
     display: block;
+    width: max-content;
+    max-width: 100%;
     overflow-x: auto;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    font-size: 0.875rem;
 }
 
-.prose th,
-.prose td {
-    border: 1px solid var(--border);
-    padding: 7px 12px;
+.prose :is(th, td) {
+    padding: 0.55em 1em;
     text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.prose :is(th, td) + :is(th, td) {
+    border-left: 1px solid var(--border);
+}
+
+.prose tr:last-child > td {
+    border-bottom: none;
 }
 
 .prose th {
-    color: var(--text);
-    background: rgba(255, 255, 255, 0.03);
+    background: color-mix(in oklab, var(--muted) 50%, transparent);
+    color: var(--foreground);
+    font-weight: 500;
 }
 
+/* Toggles (Notion toggle blocks), like a shadcn Collapsible. */
 .prose details {
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 14px;
+    border-radius: var(--radius-lg);
+    padding: 0.6em 1em;
+}
+
+.prose details[open] > summary {
+    margin-bottom: 0.6em;
 }
 
 .prose summary {
     cursor: pointer;
-    color: var(--text);
+    color: var(--foreground);
+    font-weight: 500;
 }
 
-@media (max-width: 640px) {
-    .blog-main {
-        padding-top: 32px;
-    }
-
-    .page-head h1 {
-        font-size: 1.7rem;
-    }
-
-    .article-head h1 {
-        font-size: 1.75rem;
-        letter-spacing: -0.6px;
-    }
-
-    .article-summary {
-        font-size: 1rem;
-    }
-
-    .post-item {
-        grid-template-columns: 1fr;
-        gap: 6px;
-    }
-
-    .post-date {
-        padding-top: 0;
-    }
-
-    .prose {
-        font-size: 1rem;
-    }
-
-    .post-nav {
-        grid-template-columns: 1fr;
-    }
+.prose details > :not(summary) + * {
+    margin-top: 0.8em;
 }
 
-/* Callouts (Notion callout blocks) */
+/* Callouts (Notion callout blocks), like a shadcn Alert. */
 .prose .callout {
     display: flex;
-    gap: 12px;
-    padding: 12px 16px;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
     border: 1px solid var(--border);
-    border-left: 2px solid var(--accent);
-    border-radius: 10px;
-    background: rgba(76, 175, 80, 0.06);
+    border-radius: var(--radius-lg);
+    background: var(--card);
 }
 
 .prose .callout-icon {
@@ -525,8 +267,8 @@
 }
 
 .prose .task-list-item input {
-    margin-right: 8px;
-    accent-color: var(--accent);
+    margin-right: 0.5rem;
+    accent-color: var(--brand);
     vertical-align: middle;
 }
 
@@ -534,43 +276,50 @@
 .prose .katex-display {
     overflow-x: auto;
     overflow-y: hidden;
-    padding: 4px 0;
+    padding: 0.25rem 0;
 }
 
-/* Mermaid diagrams */
+/* Tailwind's preflight makes SVGs block-level, which breaks KaTeX's inline SVGs (roots, arrows). */
+.prose .katex svg {
+    display: inline-block;
+    max-width: none;
+}
+
+/* Mermaid diagrams: the source is hidden until drawn. */
 .prose pre.mermaid {
-    color: transparent;
     min-height: 120px;
     border-style: dashed;
+    color: transparent;
 }
 
 .prose pre.mermaid.mermaid-error {
-    color: var(--muted);
     min-height: 0;
-    border-color: rgba(229, 115, 115, 0.4);
+    border-style: solid;
+    border-color: color-mix(in oklab, var(--destructive) 40%, transparent);
+    color: var(--muted-foreground);
 }
 
 .prose pre.mermaid.mermaid-error::before {
     content: attr(data-error);
     display: block;
-    margin-bottom: 10px;
-    font-family: 'Inter', system-ui, sans-serif;
-    font-size: 12px;
-    color: #e57373;
+    margin-bottom: 0.6rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    color: var(--destructive);
 }
 
 .prose .mermaid-diagram {
-    margin-left: 0;
-    margin-right: 0;
-    padding: 16px;
+    margin-inline: 0;
+    padding: 1rem;
     border: 1px solid var(--border);
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.015);
+    border-radius: var(--radius-lg);
+    background: color-mix(in oklab, var(--card) 60%, transparent);
     overflow-x: auto;
     text-align: center;
 }
 
 .prose .mermaid-diagram svg {
+    display: inline-block;
     height: auto;
 }
 
@@ -579,5 +328,11 @@
     margin-top: 0.6em;
     text-align: center;
     font-size: 0.8rem;
-    color: var(--muted);
+    color: var(--muted-foreground);
+}
+
+@media (min-width: 40rem) {
+    .prose {
+        font-size: 1.0625rem;
+    }
 }
