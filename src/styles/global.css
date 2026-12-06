@@ -8,7 +8,7 @@
     --border-hover: rgba(255, 255, 255, 0.18);
     --accent: #4CAF50;
     --card: rgba(15, 15, 15, 0.78);
-    --nav-bg: rgba(5, 5, 5, 0.72);
+    --nav-bg: #050505;
     --hover: rgba(255, 255, 255, 0.05);
     --hover-strong: rgba(255, 255, 255, 0.07);
     --faint: rgba(255, 255, 255, 0.03);
@@ -29,7 +29,7 @@
     --border-hover: rgba(0, 0, 0, 0.22);
     --accent: #2e7d32;
     --card: rgba(255, 255, 255, 0.85);
-    --nav-bg: rgba(255, 255, 255, 0.75);
+    --nav-bg: #ffffff;
     --hover: rgba(0, 0, 0, 0.05);
     --hover-strong: rgba(0, 0, 0, 0.07);
     --faint: rgba(0, 0, 0, 0.03);
@@ -112,8 +112,6 @@ body {
     z-index: 100;
     border-bottom: 1px solid var(--border);
     background: var(--nav-bg);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
 }
 
 .site-nav-inner {
