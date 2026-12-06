@@ -652,28 +652,69 @@
             const ctx = canvas.getContext('2d');
             const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-            const GROUPS = 10;           // stars share a twinkle phase per group -> one fill per group per frame
             const MAX_DPR = 2;
-            const IDLE_FRAME_MS = 33;    // ~30fps while only twinkling; full rate while a shooting star is visible
+            const IDLE_FRAME_MS = 33;   // ~30fps while nothing but slow drift/twinkle is happening
+            const PAD = 60;             // star field extends past the viewport so parallax never shows edges
+            const GROUPS_PER_LAYER = 6; // stars in a group share a twinkle phase -> one fill per group per frame
+
+            // Depth layers, far -> near. `parallax` = max px shift from the pointer, `drift` = px/ms.
+            const LAYERS = [
+                { share: 0.62, radius: 0.5, alpha: [0.15, 0.40], parallax: 6, drift: 0.0015, scroll: 0.02 },
+                { share: 0.28, radius: 0.8, alpha: [0.25, 0.60], parallax: 14, drift: 0.0040, scroll: 0.05 },
+                { share: 0.10, radius: 1.2, alpha: [0.40, 0.80], parallax: 28, drift: 0.0090, scroll: 0.10 }
+            ];
+            const NEBULA_PARALLAX = 3;
+            const NEBULA_SCALE = 0.25;  // nebula is rendered at quarter size and scaled up (soft anyway)
+            const NEBULA_MARGIN = 80;
 
             let W = 0, H = 0, dpr = 1;
-            let groups = [], shooters = [];
+            let layers = [], nebula = null, shooters = [];
             let rafId = 0, last = 0, nextShooter = 0, resizeTimer = 0;
+            const pointer = { x: 0, y: 0, tx: 0, ty: 0 };  // eased + target, each in -1..1
 
             const rand = (min, max) => min + Math.random() * (max - min);
+            const wrap = (v, size) => ((v % size) + size) % size;
 
             function buildStars() {
-                const count = Math.floor(W * H / 2200);
-                groups = Array.from({ length: GROUPS }, () => ({
-                    small: [],
-                    large: [],
-                    alpha: rand(0.2, 0.7),
-                    speed: rand(0.00012, 0.00048), // radians per ms
-                    offset: rand(0, Math.PI * 2)
-                }));
-                for (let i = 0; i < count; i++) {
-                    const g = groups[(Math.random() * GROUPS) | 0];
-                    (Math.random() < 0.8 ? g.small : g.large).push(Math.random() * W, Math.random() * H);
+                const total = Math.floor(W * H / 2200);
+                layers = LAYERS.map((cfg) => {
+                    const groups = Array.from({ length: GROUPS_PER_LAYER }, () => ({
+                        pts: [],
+                        alpha: rand(cfg.alpha[0], cfg.alpha[1]),
+                        speed: rand(0.00012, 0.00048),   // twinkle, radians per ms
+                        offset: rand(0, Math.PI * 2)
+                    }));
+                    const count = Math.floor(total * cfg.share);
+                    for (let i = 0; i < count; i++) {
+                        const g = groups[(Math.random() * GROUPS_PER_LAYER) | 0];
+                        g.pts.push(Math.random() * (W + PAD * 2), Math.random() * (H + PAD * 2));
+                    }
+                    return { cfg, groups };
+                });
+            }
+
+            function buildNebula() {
+                const nw = Math.ceil((W + NEBULA_MARGIN * 2) * NEBULA_SCALE);
+                const nh = Math.ceil((H + NEBULA_MARGIN * 2) * NEBULA_SCALE);
+                nebula = document.createElement('canvas');
+                nebula.width = nw;
+                nebula.height = nh;
+                const n = nebula.getContext('2d');
+
+                // A few very faint, large colour washes. Low alpha keeps it a hint, not a feature.
+                const pal = ['80, 100, 150', '110, 120, 160', '70, 90, 130']; // cool slate
+                const blobs = [
+                    { x: 0.22, y: 0.30, r: 0.55, c: pal[0], a: 0.07 },
+                    { x: 0.80, y: 0.72, r: 0.60, c: pal[1], a: 0.06 },
+                    { x: 0.55, y: 0.10, r: 0.40, c: pal[2], a: 0.04 }
+                ];
+                for (const b of blobs) {
+                    const cx = b.x * nw, cy = b.y * nh, r = b.r * Math.max(nw, nh);
+                    const g = n.createRadialGradient(cx, cy, 0, cx, cy, r);
+                    g.addColorStop(0, `rgba(${b.c}, ${b.a})`);
+                    g.addColorStop(1, `rgba(${b.c}, 0)`);
+                    n.fillStyle = g;
+                    n.fillRect(0, 0, nw, nh);
                 }
             }
 
@@ -688,37 +729,61 @@
 
                 // Mobile browsers fire resize when the address bar shows/hides (small height change).
                 // Only scatter new stars when the width changes or the height changes a lot.
-                const needsRebuild = !groups.length || newW !== W || Math.abs(newH - H) > 200;
+                const needsRebuild = !layers.length || newW !== W || Math.abs(newH - H) > 200;
                 W = newW;
                 H = newH;
-                if (needsRebuild) buildStars();
+                if (needsRebuild) {
+                    buildStars();
+                    buildNebula();
+                }
 
                 if (reduceMotion.matches) drawStatic();
             }
 
-            function drawStarGroup(points, radius) {
-                ctx.beginPath();
-                for (let i = 0; i < points.length; i += 2) {
-                    ctx.moveTo(points[i] + radius, points[i + 1]);
-                    ctx.arc(points[i], points[i + 1], radius, 0, Math.PI * 2);
-                }
-                ctx.fill();
+            function drawNebula(now, ox, oy) {
+                const driftX = Math.sin(now * 0.00002) * 18;
+                const driftY = Math.cos(now * 0.000016) * 12;
+                ctx.drawImage(
+                    nebula,
+                    -NEBULA_MARGIN + ox * NEBULA_PARALLAX + driftX,
+                    -NEBULA_MARGIN + oy * NEBULA_PARALLAX + driftY,
+                    nebula.width / NEBULA_SCALE,
+                    nebula.height / NEBULA_SCALE
+                );
             }
 
-            function drawStars(now, fixedTwinkle) {
-                ctx.fillStyle = '#fff';
+            function drawLayer(layer, now, px, py, scrollY, fixedTwinkle) {
+                const { cfg, groups } = layer;
+                const fieldW = W + PAD * 2;
+                const fieldH = H + PAD * 2;
+                const shiftX = px * cfg.parallax + now * cfg.drift;
+                const shiftY = py * cfg.parallax - scrollY * cfg.scroll - now * cfg.drift * 0.35;
+                const r = cfg.radius;
+
                 for (const g of groups) {
                     const tw = fixedTwinkle ?? 0.5 + 0.5 * Math.sin(now * g.speed + g.offset);
                     ctx.globalAlpha = g.alpha * tw;
-                    drawStarGroup(g.small, 0.6);
-                    drawStarGroup(g.large, 1.0);
+                    ctx.beginPath();
+                    for (let i = 0; i < g.pts.length; i += 2) {
+                        const x = wrap(g.pts[i] + shiftX, fieldW) - PAD;
+                        const y = wrap(g.pts[i + 1] + shiftY, fieldH) - PAD;
+                        ctx.moveTo(x + r, y);
+                        ctx.arc(x, y, r, 0, Math.PI * 2);
+                    }
+                    ctx.fill();
                 }
+            }
+
+            function drawScene(now, px, py, scrollY, fixedTwinkle) {
+                ctx.clearRect(0, 0, W, H);
+                drawNebula(now, px, py);
+                ctx.fillStyle = '#fff';
+                for (const layer of layers) drawLayer(layer, now, px, py, scrollY, fixedTwinkle);
                 ctx.globalAlpha = 1;
             }
 
             function drawStatic() {
-                ctx.clearRect(0, 0, W, H);
-                drawStars(0, 0.75);
+                drawScene(0, 0, 0, 0, 0.75);
             }
 
             function spawnShooter() {
@@ -770,8 +835,14 @@
                 rafId = requestAnimationFrame(frame);
 
                 const dt = now - last;
-                if (!shooters.length && dt < IDLE_FRAME_MS) return;
+                const moving = Math.abs(pointer.tx - pointer.x) + Math.abs(pointer.ty - pointer.y) > 0.0005;
+                if (!moving && !shooters.length && dt < IDLE_FRAME_MS) return;
                 last = now;
+
+                // Ease toward the pointer, framerate independent. Low rate = smooth, floaty feel.
+                const k = 1 - Math.pow(0.001, Math.min(dt, 100) / 1000);
+                pointer.x += (pointer.tx - pointer.x) * k * 0.9;
+                pointer.y += (pointer.ty - pointer.y) * k * 0.9;
 
                 if (now >= nextShooter) {
                     if (shooters.length < 2) spawnShooter();
@@ -779,8 +850,7 @@
                     nextShooter = now + rand(3000, 9000);
                 }
 
-                ctx.clearRect(0, 0, W, H);
-                drawStars(now);
+                drawScene(now, pointer.x, pointer.y, window.scrollY || 0);
                 drawShooters(Math.min(dt, 100) / 16.667);
             }
 
@@ -795,6 +865,12 @@
                 cancelAnimationFrame(rafId);
                 rafId = 0;
             }
+
+            window.addEventListener('pointermove', (e) => {
+                if (e.pointerType === 'touch') return;
+                pointer.tx = (e.clientX / W - 0.5) * 2;
+                pointer.ty = (e.clientY / H - 0.5) * 2;
+            }, { passive: true });
 
             window.addEventListener('resize', () => {
                 clearTimeout(resizeTimer);
