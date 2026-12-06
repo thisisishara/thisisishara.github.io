@@ -1,0 +1,25 @@
+---
+import { groupByTag, type Post } from '../lib/blog';
+
+interface Props {
+    posts: Post[];
+    /** Slug of the tag being shown, or undefined on the main list. */
+    active?: string;
+}
+
+const { posts, active } = Astro.props;
+const tags = groupByTag(posts);
+---
+
+{tags.length > 0 && (
+    <nav class="tag-filter" aria-label="Filter by tag">
+        <a class="chip" href="/blog/" aria-current={active ? undefined : 'page'}>
+            All <span class="count">{posts.length}</span>
+        </a>
+        {tags.map(({ tag, slug, posts: tagged }) => (
+            <a class="chip" href={`/blog/tags/${slug}/`} aria-current={active === slug ? 'page' : undefined}>
+                {tag} <span class="count">{tagged.length}</span>
+            </a>
+        ))}
+    </nav>
+)}
