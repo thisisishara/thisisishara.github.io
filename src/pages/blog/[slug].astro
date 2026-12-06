@@ -7,10 +7,14 @@ import { getPosts, formatDate, readingTime, tagSlug, type Post } from '../../lib
 
 export async function getStaticPaths() {
     const posts = await getPosts();
-    return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+    // Posts are newest first, so the "newer" one is just before and the "older" one just after.
+    return posts.map((post, i) => ({
+        params: { slug: post.id },
+        props: { post, newer: posts[i - 1], older: posts[i + 1] },
+    }));
 }
 
-const { post } = Astro.props as { post: Post };
+const { post, newer, older } = Astro.props as { post: Post; newer?: Post; older?: Post };
 const { Content } = await render(post);
 const { title, summary, date, updated, tags, cover } = post.data;
 
@@ -29,20 +33,17 @@ const showUpdated = updated && updated.toDateString() !== date.toDateString() &&
     publishedTime={date.toISOString()}
     modifiedTime={updated?.toISOString()}
 >
-    <article data-pagefind-body>
-        {cover && (
-            <Image class="cover" src={cover} alt="" widths={[820, 1640]} sizes="(max-width: 820px) 100vw, 820px" loading="eager" data-pagefind-ignore />
-        )}
+    <a class="back-link" href="/blog/">← All articles</a>
 
-        <header class="page-head article-head">
+    <article data-pagefind-body>
+        <header class="article-head">
             {tags.length > 0 && (
-                <p class="section-label" data-pagefind-ignore>
-                    {tags.map((tag, i) => (
-                        <>{i > 0 && ' · '}<a href={`/blog/tags/${tagSlug(tag)}/`}>{tag}</a></>
-                    ))}
+                <p class="article-tags" data-pagefind-ignore>
+                    {tags.map((tag) => <a href={`/blog/tags/${tagSlug(tag)}/`}>{tag}</a>)}
                 </p>
             )}
             <h1>{title}</h1>
+            {summary && <p class="article-summary" data-pagefind-ignore>{summary}</p>}
             <p class="post-meta" data-pagefind-ignore>
                 <time datetime={date.toISOString()}>{formatDate(date)}</time>
                 <span aria-hidden="true">·</span>
@@ -56,17 +57,31 @@ const showUpdated = updated && updated.toDateString() !== date.toDateString() &&
             </p>
         </header>
 
-        <div class="divider"></div>
+        {cover && (
+            <Image class="cover" src={cover} alt="" widths={[720, 1440]} sizes="(max-width: 760px) 100vw, 720px" loading="eager" data-pagefind-ignore />
+        )}
 
         <div class="prose">
             <Content />
         </div>
     </article>
 
-    <div class="divider"></div>
-    <div class="section back">
-        <a class="link" href="/blog/">← All articles</a>
-    </div>
+    {(newer || older) && (
+        <nav class="post-nav" aria-label="More articles">
+            {older ? (
+                <a class="post-nav-link" href={`/blog/${older.id}/`}>
+                    <span class="post-nav-label">← Older</span>
+                    <span class="post-nav-title">{older.data.title}</span>
+                </a>
+            ) : <span />}
+            {newer && (
+                <a class="post-nav-link next" href={`/blog/${newer.id}/`}>
+                    <span class="post-nav-label">Newer →</span>
+                    <span class="post-nav-title">{newer.data.title}</span>
+                </a>
+            )}
+        </nav>
+    )}
 </BlogShell>
 
 <script>

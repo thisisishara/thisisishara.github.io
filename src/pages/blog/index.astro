@@ -1,11 +1,11 @@
 ---
-import Search from 'astro-pagefind/components/Search.astro';
+import PagefindConfig from 'astro-pagefind/components/PagefindConfig.astro';
 import BlogShell from '../../layouts/BlogShell.astro';
 import PostList from '../../components/PostList.astro';
-import { getPosts, groupByTag } from '../../lib/blog';
+import TagFilter from '../../components/TagFilter.astro';
+import { getPosts } from '../../lib/blog';
 
 const posts = await getPosts();
-const tags = groupByTag(posts);
 ---
 
 <BlogShell
@@ -14,28 +14,40 @@ const tags = groupByTag(posts);
     path="/blog/"
 >
     <header class="page-head">
-        <p class="section-label">Blog</p>
         <h1>Writing</h1>
         <p class="lede">Notes on LLM applications, AI engineering and the tools around them.</p>
     </header>
 
     {posts.length > 0 && (
-        <div class="search">
-            <Search searchboxOptions={{ placeholder: 'Search articles' }} />
+        <div class="search" data-search>
+            <PagefindConfig />
+            <pagefind-input placeholder="Search articles" debounce="200"></pagefind-input>
+            <div class="search-results">
+                <pagefind-summary></pagefind-summary>
+                <pagefind-results show-images="false"></pagefind-results>
+            </div>
         </div>
     )}
 
-    {tags.length > 0 && (
-        <div class="links tag-row">
-            {tags.map(({ tag, slug, posts }) => (
-                <a class="link" href={`/blog/tags/${slug}/`}>{tag} <span class="count">{posts.length}</span></a>
-            ))}
-        </div>
-    )}
-
-    <div class="divider"></div>
-
-    <div class="section">
+    <div class="browse" data-browse>
+        <TagFilter posts={posts} />
         <PostList posts={posts} />
     </div>
 </BlogShell>
+
+<script>
+    // While there's a search term, show the results in place of the article list.
+    const search = document.querySelector<HTMLElement>('[data-search]');
+    const browse = document.querySelector<HTMLElement>('[data-browse]');
+    if (search && browse) {
+        const update = () => {
+            const input = search.querySelector('input');
+            const searching = Boolean(input?.value.trim());
+            search.classList.toggle('is-searching', searching);
+            browse.hidden = searching;
+        };
+        search.addEventListener('input', update);
+        search.addEventListener('click', () => setTimeout(update));
+        search.addEventListener('keyup', update);
+    }
+</script>

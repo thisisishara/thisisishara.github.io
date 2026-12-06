@@ -6,22 +6,22 @@ type Props = Parameters<typeof Base>[0];
 const props = Astro.props as Props;
 ---
 
-<Base {...props}>
+<Base {...props} active="blog">
     <slot name="head" slot="head" />
-    <div class="wrap">
-        <nav class="crumbs" aria-label="Breadcrumb">
-            <a href="/">Ishara Dissanayake</a>
-            <span aria-hidden="true">/</span>
-            <a href="/blog/">Blog</a>
-        </nav>
-
-        <div class="hero">
+    <main class="blog-main">
+        <div class="blog-container">
             <slot />
-
-            <div class="footer">
-                <span class="footer-copy">© <span data-year></span> Ishara Dissanayake · <a href="/rss.xml">RSS</a></span>
-                <span class="footer-dot"></span>
-            </div>
         </div>
-    </div>
+    </main>
+
+    <footer class="blog-footer">
+        <div class="blog-container">
+            <span>© <span data-year></span> Ishara Dissanayake</span>
+            <span class="blog-footer-links">
+                <a href="/">Home</a>
+                <a href="/blog/">Blog</a>
+                <a href="/rss.xml">RSS</a>
+            </span>
+        </div>
+    </footer>
 </Base>

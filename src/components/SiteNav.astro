@@ -1,0 +1,27 @@
+---
+interface Props {
+    active?: 'home' | 'blog';
+}
+
+const { active } = Astro.props;
+const links = [
+    { href: '/', label: 'Home', key: 'home' },
+    { href: '/blog/', label: 'Blog', key: 'blog' },
+] as const;
+---
+
+<header class="site-nav">
+    <nav class="site-nav-inner" aria-label="Main">
+        <a class="site-brand" href="/">
+            <img src="/assets/avatar.png" alt="" width="24" height="24" />
+            <span>Ishara Dissanayake</span>
+        </a>
+        <ul class="site-links">
+            {links.map((link) => (
+                <li>
+                    <a href={link.href} aria-current={active === link.key ? 'page' : undefined}>{link.label}</a>
+                </li>
+            ))}
+        </ul>
+    </nav>
+</header>
