@@ -2,4 +2,4 @@
 User-agent: *
 Disallow:
 
-Sitemap: https://thisisishara.github.io/sitemap.xml
+Sitemap: https://thisisishara.github.io/sitemap-index.xml

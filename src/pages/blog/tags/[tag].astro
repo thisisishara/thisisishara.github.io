@@ -1,0 +1,29 @@
+---
+import BlogShell from '../../../layouts/BlogShell.astro';
+import PostList from '../../../components/PostList.astro';
+import { getPosts, groupByTag, type Post } from '../../../lib/blog';
+
+export async function getStaticPaths() {
+    const tags = groupByTag(await getPosts());
+    return tags.map(({ tag, slug, posts }) => ({ params: { tag: slug }, props: { tag, posts } }));
+}
+
+const { tag, posts } = Astro.props as { tag: string; posts: Post[] };
+---
+
+<BlogShell
+    title={`${tag} | Blog | Ishara Dissanayake`}
+    description={`Articles by Ishara Dissanayake tagged ${tag}.`}
+>
+    <header class="page-head">
+        <p class="section-label">Tag</p>
+        <h1>{tag}</h1>
+        <p class="lede">{posts.length} {posts.length === 1 ? 'article' : 'articles'} · <a href="/blog/">All articles</a></p>
+    </header>
+
+    <div class="divider"></div>
+
+    <div class="section">
+        <PostList posts={posts} />
+    </div>
+</BlogShell>

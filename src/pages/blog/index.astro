@@ -1,0 +1,41 @@
+---
+import Search from 'astro-pagefind/components/Search.astro';
+import BlogShell from '../../layouts/BlogShell.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts, groupByTag } from '../../lib/blog';
+
+const posts = await getPosts();
+const tags = groupByTag(posts);
+---
+
+<BlogShell
+    title="Blog | Ishara Dissanayake"
+    description="Articles by Ishara Dissanayake on LLM applications, AI engineering and developer tools."
+    path="/blog/"
+>
+    <header class="page-head">
+        <p class="section-label">Blog</p>
+        <h1>Writing</h1>
+        <p class="lede">Notes on LLM applications, AI engineering and the tools around them.</p>
+    </header>
+
+    {posts.length > 0 && (
+        <div class="search">
+            <Search searchboxOptions={{ placeholder: 'Search articles' }} />
+        </div>
+    )}
+
+    {tags.length > 0 && (
+        <div class="links tag-row">
+            {tags.map(({ tag, slug, posts }) => (
+                <a class="link" href={`/blog/tags/${slug}/`}>{tag} <span class="count">{posts.length}</span></a>
+            ))}
+        </div>
+    )}
+
+    <div class="divider"></div>
+
+    <div class="section">
+        <PostList posts={posts} />
+    </div>
+</BlogShell>
