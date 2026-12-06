@@ -1,0 +1,25 @@
+---
+// shadcn/ui's Badge, as a zero-JS Astro component. Renders an <a> when given href.
+import type { HTMLAttributes } from 'astro/types';
+
+type Variant = 'default' | 'secondary' | 'outline';
+
+type Props = HTMLAttributes<'a'> & { variant?: Variant; href?: string };
+
+const { variant = 'outline', href, class: className, ...rest } = Astro.props as Props & { class?: string };
+
+const variants: Record<Variant, string> = {
+    default: 'border-transparent bg-primary text-primary-foreground',
+    secondary: 'border-transparent bg-secondary text-secondary-foreground',
+    outline: 'text-muted-foreground',
+};
+const classes = [
+    'inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium transition-colors',
+    href && 'focus-visible:ring-[3px] focus-visible:ring-ring/50 [a&]:hover:bg-accent [a&]:hover:text-accent-foreground',
+    variants[variant],
+    className,
+];
+const Tag = href ? 'a' : 'span';
+---
+
+<Tag href={href} class:list={classes} {...rest}><slot /></Tag>

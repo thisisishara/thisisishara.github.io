@@ -1,0 +1,46 @@
+---
+// "On this page" for articles. Rendered twice from the same headings: a sticky column on wide
+// screens, and a collapsed bar on narrow ones (its wrapper makes it stick under the nav). A small IntersectionObserver
+// script highlights the section being read in both.
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+    headings: MarkdownHeading[];
+    variant: 'aside' | 'bar';
+}
+
+const { headings, variant } = Astro.props;
+const top = Math.min(...headings.map((h) => h.depth));
+const items = headings.filter((h) => h.depth <= top + 1);
+
+const linkClass = (depth: number) => [
+    'block border-l py-1 text-muted-foreground transition-colors hover:text-foreground',
+    'data-[active]:border-foreground data-[active]:font-medium data-[active]:text-foreground',
+    depth > top ? 'pl-6' : 'pl-3',
+];
+---
+
+{variant === 'aside' ? (
+    <nav class="toc text-sm" aria-label="On this page" data-toc>
+        <p class="mb-3 font-medium">On this page</p>
+        <ul class="flex flex-col">
+            {items.map((h) => (
+                <li><a class:list={[linkClass(h.depth), '-ml-px']} href={`#${h.slug}`}>{h.text}</a></li>
+            ))}
+        </ul>
+    </nav>
+) : (
+    <details class="toc-bar group -mx-4 border-y bg-background/85 backdrop-blur-md sm:-mx-6" data-toc>
+        <summary class="flex h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm sm:px-6 [&::-webkit-details-marker]:hidden">
+            <svg class="size-4 shrink-0 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="3" y1="6" y2="6" /><line x1="15" x2="3" y1="12" y2="12" /><line x1="17" x2="3" y1="18" y2="18" /></svg>
+            <span class="shrink-0 font-medium">On this page</span>
+            <span class="min-w-0 truncate text-muted-foreground" data-toc-current></span>
+            <svg class="ml-auto size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </summary>
+        <ul class="flex max-h-[60vh] flex-col overflow-y-auto px-4 pb-3 text-sm sm:px-6">
+            {items.map((h) => (
+                <li><a class:list={linkClass(h.depth)} href={`#${h.slug}`}>{h.text}</a></li>
+            ))}
+        </ul>
+    </details>
+)}

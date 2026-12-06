@@ -10,16 +10,20 @@ const links = [
 ] as const;
 ---
 
-<header class="site-nav">
-    <nav class="site-nav-inner" aria-label="Main">
-        <a class="site-brand" href="/">
-            <img src="/assets/avatar.png" alt="" width="24" height="24" />
+<header class="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60">
+    <nav class="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-4 sm:px-6" aria-label="Main">
+        <a class="flex items-center gap-2.5 rounded-md text-sm font-semibold tracking-tight" href="/">
+            <img class="size-6 rounded-full ring-1 ring-border" src="/assets/avatar.png" alt="" width="24" height="24" />
             <span>Ishara Dissanayake</span>
         </a>
-        <ul class="site-links">
+        <ul class="flex items-center gap-1">
             {links.map((link) => (
                 <li>
-                    <a href={link.href} aria-current={active === link.key ? 'page' : undefined}>{link.label}</a>
+                    <a
+                        class="inline-flex h-8 items-center rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-accent aria-[current=page]:text-foreground"
+                        href={link.href}
+                        aria-current={active === link.key ? 'page' : undefined}
+                    >{link.label}</a>
                 </li>
             ))}
         </ul>

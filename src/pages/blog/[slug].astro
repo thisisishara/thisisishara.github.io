@@ -2,6 +2,8 @@
 import { render } from 'astro:content';
 import { Image, getImage } from 'astro:assets';
 import BlogShell from '../../layouts/BlogShell.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
+import Badge from '../../components/ui/Badge.astro';
 import 'katex/dist/katex.min.css';
 import { getPosts, formatDate, readingTime, tagSlug, type Post } from '../../lib/blog';
 
@@ -15,15 +17,19 @@ export async function getStaticPaths() {
 }
 
 const { post, newer, older } = Astro.props as { post: Post; newer?: Post; older?: Post };
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 const { title, summary, date, updated, tags, cover } = post.data;
 
 // Link previews need a plain JPEG/PNG at a reasonable size.
 const ogImage = cover ? (await getImage({ src: cover, width: 1200, format: 'jpg' })).src : undefined;
+// Only articles with a couple of sections get an "On this page" list.
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const hasToc = tocHeadings.length >= 2;
 const showUpdated = updated && updated.toDateString() !== date.toDateString() && updated > date;
 ---
 
 <BlogShell
+    wide
     title={`${title} | Ishara Dissanayake`}
     description={summary || title}
     path={`/blog/${post.id}/`}
@@ -33,56 +39,80 @@ const showUpdated = updated && updated.toDateString() !== date.toDateString() &&
     publishedTime={date.toISOString()}
     modifiedTime={updated?.toISOString()}
 >
-    <a class="back-link" href="/blog/">← All articles</a>
+    <div class:list={['grid gap-10', hasToc && 'lg:grid-cols-[minmax(0,1fr)_13rem] xl:gap-16']}>
+        <div class="mx-auto w-full max-w-[720px] min-w-0">
+            <a class="text-sm text-muted-foreground transition-colors hover:text-foreground" href="/blog/">← All articles</a>
 
-    <article data-pagefind-body>
-        <header class="article-head">
-            {tags.length > 0 && (
-                <p class="article-tags" data-pagefind-ignore>
-                    {tags.map((tag) => <a href={`/blog/tags/${tagSlug(tag)}/`}>{tag}</a>)}
-                </p>
-            )}
-            <h1>{title}</h1>
-            {summary && <p class="article-summary" data-pagefind-ignore>{summary}</p>}
-            <p class="post-meta" data-pagefind-ignore>
-                <time datetime={date.toISOString()}>{formatDate(date)}</time>
-                <span aria-hidden="true">·</span>
-                <span>{readingTime(post.body)}</span>
-                {showUpdated && (
-                    <>
+            <article class="mt-8" data-pagefind-body>
+                <header class="flex flex-col gap-4">
+                    {tags.length > 0 && (
+                        <p class="flex flex-wrap gap-1.5" data-pagefind-ignore>
+                            {tags.map((tag) => <Badge href={`/blog/tags/${tagSlug(tag)}/`}>{tag}</Badge>)}
+                        </p>
+                    )}
+                    <h1 class="text-3xl font-semibold leading-tight tracking-tight text-balance sm:text-4xl">{title}</h1>
+                    {summary && <p class="text-lg leading-relaxed text-muted-foreground" data-pagefind-ignore>{summary}</p>}
+                    <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground" data-pagefind-ignore>
+                        <time datetime={date.toISOString()}>{formatDate(date)}</time>
                         <span aria-hidden="true">·</span>
-                        <span>Updated {formatDate(updated)}</span>
-                    </>
+                        <span>{readingTime(post.body)}</span>
+                        {showUpdated && (
+                            <>
+                                <span aria-hidden="true">·</span>
+                                <span>Updated {formatDate(updated)}</span>
+                            </>
+                        )}
+                    </p>
+                </header>
+
+                {cover && (
+                    <Image class="mt-8 block h-auto max-h-96 w-full rounded-xl border object-cover" src={cover} alt="" widths={[720, 1440]} sizes="(max-width: 760px) 100vw, 720px" loading="eager" data-pagefind-ignore />
                 )}
-            </p>
-        </header>
 
-        {cover && (
-            <Image class="cover" src={cover} alt="" widths={[720, 1440]} sizes="(max-width: 760px) 100vw, 720px" loading="eager" data-pagefind-ignore />
-        )}
+                {hasToc && (
+                    <div class="sticky top-14 z-40 mt-8 lg:hidden" data-pagefind-ignore>
+                        <TableOfContents headings={tocHeadings} variant="bar" />
+                    </div>
+                )}
 
-        <div class="prose">
-            <Content />
-        </div>
-    </article>
+                <div class="prose mt-8">
+                    <Content />
+                </div>
+            </article>
 
-    {(newer || older) && (
-        <nav class="post-nav" aria-label="More articles">
-            {older ? (
-                <a class="post-nav-link" href={`/blog/${older.id}/`}>
-                    <span class="post-nav-label">← Older</span>
-                    <span class="post-nav-title">{older.data.title}</span>
-                </a>
-            ) : <span />}
-            {newer && (
-                <a class="post-nav-link next" href={`/blog/${newer.id}/`}>
-                    <span class="post-nav-label">Newer →</span>
-                    <span class="post-nav-title">{newer.data.title}</span>
-                </a>
+            <div data-article-end></div>
+
+            {(newer || older) && (
+                <nav class="mt-16 grid gap-3 border-t pt-8 sm:grid-cols-2" aria-label="More articles">
+                    {older ? (
+                        <a class="flex flex-col gap-1 rounded-lg border p-4 transition-colors hover:bg-accent/50" href={`/blog/${older.id}/`}>
+                            <span class="text-xs text-muted-foreground">← Older</span>
+                            <span class="text-sm font-medium">{older.data.title}</span>
+                        </a>
+                    ) : <span class="hidden sm:block" />}
+                    {newer && (
+                        <a class="flex flex-col gap-1 rounded-lg border p-4 text-right transition-colors hover:bg-accent/50" href={`/blog/${newer.id}/`}>
+                            <span class="text-xs text-muted-foreground">Newer →</span>
+                            <span class="text-sm font-medium">{newer.data.title}</span>
+                        </a>
+                    )}
+                </nav>
             )}
-        </nav>
-    )}
+        </div>
+
+        {hasToc && (
+            <aside class="hidden lg:block">
+                <div class="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto">
+                    <TableOfContents headings={tocHeadings} variant="aside" />
+                </div>
+            </aside>
+        )}
+    </div>
 </BlogShell>
+
+<script>
+    import '../../scripts/toc.js';
+</script>
 
 <script>
     import '../../scripts/mermaid.js';

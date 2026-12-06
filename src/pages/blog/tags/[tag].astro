@@ -2,6 +2,7 @@
 import BlogShell from '../../../layouts/BlogShell.astro';
 import PostList from '../../../components/PostList.astro';
 import TagFilter from '../../../components/TagFilter.astro';
+import PageHeader from '../../../components/PageHeader.astro';
 import { getPosts, groupByTag, type Post } from '../../../lib/blog';
 
 export async function getStaticPaths() {
@@ -16,12 +17,12 @@ const { tag, slug, posts, all } = Astro.props as { tag: string; slug: string; po
     title={`${tag} | Blog | Ishara Dissanayake`}
     description={`Articles by Ishara Dissanayake tagged ${tag}.`}
 >
-    <header class="page-head">
-        <h1>{tag}</h1>
-        <p class="lede">{posts.length} {posts.length === 1 ? 'article' : 'articles'} tagged {tag}.</p>
-    </header>
+    <a class="text-sm text-muted-foreground transition-colors hover:text-foreground" href="/blog/">← All articles</a>
+    <div class="mt-6">
+        <PageHeader title={tag} lede={`${posts.length} ${posts.length === 1 ? 'article' : 'articles'} tagged ${tag}.`} />
+    </div>
 
-    <div class="browse">
+    <div class="mt-8">
         <TagFilter posts={all} active={slug} />
         <PostList posts={posts} />
     </div>
