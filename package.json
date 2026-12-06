@@ -1,0 +1,27 @@
+{
+  "name": "thisisishara.github.io",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "fetch": "node --env-file-if-exists=.env scripts/fetch-notion.mjs",
+    "dev": "astro dev",
+    "build": "npm run fetch && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "@notionhq/client": "^5.34.0",
+    "astro": "^7.4.14",
+    "astro-pagefind": "^2.0.1",
+    "katex": "^0.16.47",
+    "mermaid": "^12.4.1",
+    "notion-to-md": "^3.1.10",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0"
+  }
+}

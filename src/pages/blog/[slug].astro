@@ -1,0 +1,74 @@
+---
+import { render } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import BlogShell from '../../layouts/BlogShell.astro';
+import 'katex/dist/katex.min.css';
+import { getPosts, formatDate, readingTime, tagSlug, type Post } from '../../lib/blog';
+
+export async function getStaticPaths() {
+    const posts = await getPosts();
+    return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props as { post: Post };
+const { Content } = await render(post);
+const { title, summary, date, updated, tags, cover } = post.data;
+
+// Link previews need a plain JPEG/PNG at a reasonable size.
+const ogImage = cover ? (await getImage({ src: cover, width: 1200, format: 'jpg' })).src : undefined;
+const showUpdated = updated && updated.toDateString() !== date.toDateString() && updated > date;
+---
+
+<BlogShell
+    title={`${title} | Ishara Dissanayake`}
+    description={summary || title}
+    path={`/blog/${post.id}/`}
+    ogType="article"
+    ogImage={ogImage}
+    ogImageAlt={ogImage ? title : undefined}
+    publishedTime={date.toISOString()}
+    modifiedTime={updated?.toISOString()}
+>
+    <article data-pagefind-body>
+        {cover && (
+            <Image class="cover" src={cover} alt="" widths={[820, 1640]} sizes="(max-width: 820px) 100vw, 820px" loading="eager" data-pagefind-ignore />
+        )}
+
+        <header class="page-head article-head">
+            {tags.length > 0 && (
+                <p class="section-label" data-pagefind-ignore>
+                    {tags.map((tag, i) => (
+                        <>{i > 0 && ' · '}<a href={`/blog/tags/${tagSlug(tag)}/`}>{tag}</a></>
+                    ))}
+                </p>
+            )}
+            <h1>{title}</h1>
+            <p class="post-meta" data-pagefind-ignore>
+                <time datetime={date.toISOString()}>{formatDate(date)}</time>
+                <span aria-hidden="true">·</span>
+                <span>{readingTime(post.body)}</span>
+                {showUpdated && (
+                    <>
+                        <span aria-hidden="true">·</span>
+                        <span>Updated {formatDate(updated)}</span>
+                    </>
+                )}
+            </p>
+        </header>
+
+        <div class="divider"></div>
+
+        <div class="prose">
+            <Content />
+        </div>
+    </article>
+
+    <div class="divider"></div>
+    <div class="section back">
+        <a class="link" href="/blog/">← All articles</a>
+    </div>
+</BlogShell>
+
+<script>
+    import '../../scripts/mermaid.js';
+</script>

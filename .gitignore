@@ -128,3 +128,11 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Astro
+.astro/
+
+# Articles generated from Notion at build time (scripts/fetch-notion.mjs)
+src/content/blog/*
+!src/content/blog/.gitkeep
+src/content/.blog-staging/
